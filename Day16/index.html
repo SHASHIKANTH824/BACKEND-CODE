@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body style="background-color: cadetblue; ">
+    
+    <h1 style="margin-left: 45vw; margin-bottom: 30px; margin-top: 250px; font-size: 10rem;">CHAT APP</h1>
+    <input type="text" placeholder="Enter room number here" id="roomnumber" style="height: 7.5vh; width: 60vw; margin-left: 20vw; font-size: 100px; padding-left: 30px; margin-bottom: 75px; margin-top: 25px;">
+    <button onclick="joinroom()" style="height: 225px; width: 275px; font-size: 100px;">Join</button>
+    <div id="messagedisplay" style="height: 60vh; width: 62.5vw; background-color: azure; padding: 5rem; margin-left: 20vw; font-size: 100px;"></div>
+    <input type="text" placeholder="Type your message here" id="message" style="height: 7.5vh; width: 60vw; margin-left: 20vw; font-size: 100px; padding-left: 30px;">
+    <button onclick="sendmessage()" style="height: 225px; width: 275px; font-size: 100px;">Send</button>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io(); // here by writing io(); we will get the access of "io.on("connection", (socket)=>{}" which is written in index.js
+        // here the socket will have the port number also, so when we open this file in the two tabs, then that two tabs will have different socket.id
+        // becoz the port numbers of two tabs will be different.
+
+        // console.log(socket.id); here this will print the undifined becoz the default value of the socket will be undefined, so here we are printing 
+        // the socket.id immediately before the server is connecting, so it will print the undefined. Here the socket will be generated after the server
+        // is connected
+
+        socket.on('connect', ()=>{ // here this will wait until the server is run and the socket is generated and then the inside code will be run,
+            // i.e after the frontend and backend is connected then this code will be run. Here in frontend the reserved keyword is "connect" and in
+            // backend the reserved keyword is "connection."
+            console.log(socket.id); 
+        })
+
+        const messagebox = document.getElementById("messagedisplay");
+        const messageInput = document.getElementById("message");
+        const roomNumber = document.getElementById("roomnumber");
+        let roomid = null;
+
+        function sendmessage(){;
+            const msg = messageInput.value;
+            //socket.emit('message', msg); // Here this message will be recieved by the "socket.on('message', (data)=>{})" in the backend.
+            socket.emit('message', {room:roomid, msg:msg});
+            const element = document.createElement('div');
+            element.textContent = msg;
+            element.style.textAlign = 'right'; 
+            messagebox.appendChild(element); // this will display the message sent by us
+            messageInput.value = ''; 
+        }
+
+        function joinroom(){ // Here if the client enter any number and clicks on join button, then if any room is not present then it will creates
+            // new room even if no room exists.
+            const room = roomNumber.value;
+            roomid = room;
+            socket.emit('join-room',room); // this will send the room number to the socket.on('join-room',(room)=>{}) which is present in the server.
+            // Here we can also send the "room" in the form of object also like "{room:room}", here if we want to send the more data inplace of room
+            // then we will send tha data in the form of object.
+        }
+
+        socket.on('new-message',(data)=>{ // Here this will recieve the message from the server as key:value, key is new-message & value is data.
+            const element = document.createElement('div');
+            element.textContent = data;
+            messagebox.appendChild(element); // by this the recieved msg will be displayed on the web page.
+        })
+
+        </script>
+
+</body>
+</html>
